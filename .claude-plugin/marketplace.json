@@ -1,0 +1,14 @@
+{
+  "name": "revue-slack",
+  "description": "Outils de veille de Jérôme Hérard pour Claude Code.",
+  "owner": {
+    "name": "Jérôme Hérard"
+  },
+  "plugins": [
+    {
+      "name": "revue-slack",
+      "source": "./",
+      "description": "Revue quotidienne d'un espace Slack filtrée selon vos projets, livrée dans une page Artifact."
+    }
+  ]
+}

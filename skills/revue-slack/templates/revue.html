@@ -1,0 +1,198 @@
+<title>Revue {{ESPACE}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout : en-tête avec la phrase du jour, filtres, puis fil de sujets groupés par journée de revue ; colonne unique de 820px max. */
+:root{
+  --bg:#f3f3f7; --surface:#ffffff; --fg:#1a1b2e; --muted:#5f6178; --line:#dcdde8;
+  --accent:#3f3d9e; --accent-soft:#e6e5f6;
+  --hot:#b4471f; --hot-soft:#f8e6dc; --ok:#1f7a55; --ok-soft:#dcf0e6; --calm:#6b6d85; --calm-soft:#ececf2;
+  --display:"Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12131f; --surface:#1b1c2c; --fg:#e7e7f2; --muted:#9c9eb8; --line:#2d2f45;
+  --accent:#a3a0ff; --accent-soft:#272654;
+  --hot:#ff9a6e; --hot-soft:#3d2419; --ok:#6fd3a5; --ok-soft:#173528; --calm:#a2a4bd; --calm-soft:#262838;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12131f; --surface:#1b1c2c; --fg:#e7e7f2; --muted:#9c9eb8; --line:#2d2f45;
+  --accent:#a3a0ff; --accent-soft:#272654;
+  --hot:#ff9a6e; --hot-soft:#3d2419; --ok:#6fd3a5; --ok-soft:#173528; --calm:#a2a4bd; --calm-soft:#262838;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.wrap{max-width:820px;margin:0 auto;padding-block:28px 72px;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:8px}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+h1{font:800 clamp(30px,6vw,44px)/1 var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.lede{color:var(--muted);margin:0;max-width:62ch}
+.today{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.today .label{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.today p{margin:0;font:600 18px/1.4 var(--display);text-wrap:balance}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font:400 12.5px/1.4 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.stats b{color:var(--fg);font-weight:500}
+.filters{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.filter{font:600 14px/1 var(--body);background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer}
+.filter[aria-pressed="true"]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.filter .n{font:500 12px/1 var(--mono);margin-left:6px;opacity:.8}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{display:flex;flex-direction:column;gap:26px}
+.day{display:flex;flex-direction:column;gap:12px}
+.day-head{display:flex;flex-direction:column;gap:4px}
+.day h2{font:600 12px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0;display:flex;gap:10px;align-items:center}
+.day h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.day-line{margin:0;color:var(--muted);font-size:14.5px;max-width:70ch}
+.card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:15px 18px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.card[data-kind="opportunite"],.card[data-kind="question"]{border-left-color:var(--hot)}
+.card[data-kind="contact"]{border-left-color:var(--accent)}
+.card[data-kind="evenement"]{border-left-color:var(--ok)}
+.card[data-status="utile"]{border-color:var(--ok);border-left-color:var(--ok)}
+.card[data-status="ignore"]{opacity:.6}
+.top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font:400 12.5px/1.3 var(--mono);color:var(--muted)}
+.kind{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;border-radius:4px;background:var(--calm-soft);color:var(--calm)}
+.kind.opportunite,.kind.question{background:var(--hot-soft);color:var(--hot)}
+.kind.contact{background:var(--accent-soft);color:var(--accent)}
+.kind.evenement{background:var(--ok-soft);color:var(--ok)}
+.status{margin-left:auto;font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;border-radius:4px}
+.status.utile{background:var(--ok-soft);color:var(--ok)}
+.status.ignore{background:var(--calm-soft);color:var(--calm)}
+.card h3{font:600 19px/1.25 var(--display);margin:0;overflow-wrap:anywhere;text-wrap:balance}
+.card h3 a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+.card h3 a:hover{border-color:var(--accent)}
+.card p{margin:0;max-width:70ch;overflow-wrap:anywhere}
+.why strong,.action strong{font-weight:600}
+.action{background:var(--accent-soft);border-radius:6px;padding:8px 11px;font-size:15px}
+.projects{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:400 12.5px/1 var(--body);border:1px solid var(--line);border-radius:999px;padding:5px 9px;background:var(--bg)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+textarea{flex:1 1 240px;min-width:0;font:400 14px/1.4 var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical;min-height:38px}
+.btn{font:600 14px/1 var(--body);border-radius:6px;padding:11px 14px;cursor:pointer;border:1px solid transparent}
+.btn.ok{background:var(--ok);color:var(--surface)}
+.btn.no{background:transparent;color:var(--muted);border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.note{font-size:14px;color:var(--muted);font-style:italic}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:24px;color:var(--muted)}
+.empty b{color:var(--fg)}
+.quiet{color:var(--muted);font-size:14.5px;padding:4px 0}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:6px;font-size:14px}
+@media (prefers-reduced-motion:no-preference){.card{transition:opacity .2s,border-color .2s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Slack {{ESPACE}} - revue chaque matin à {{HEURE}}</span>
+    <h1>Revue {{ESPACE}}</h1>
+    <p class="lede">Chaque matin, Claude lit les nouveaux messages et fils des canaux du groupe et ne garde que ce qui croise vos projets : occasions de partager votre savoir-faire, contacts à créer, événements, outils. Dites pour chaque sujet s'il vous sert : la revue apprend de vos réponses.</p>
+  </header>
+
+  <section class="today" id="today" aria-live="polite">
+    <span class="label" id="today-label">Dernière revue</span>
+    <p id="today-line">Chargement de la revue…</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <div class="filters" id="filters"></div>
+  <main id="list"></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const KIND = {opportunite:"Opportunité",contact:"Contact",outil:"Outil",evenement:"Événement",question:"Question",info:"Info"};
+const FILTERS = [["nouveau","À lire"],["utile","Utiles"],["ignore","Écartés"],["all","Tous"]];
+let filter = "nouveau", items = [], days = [], meta = null, db = null, readOnly = false;
+try{ const f = localStorage.getItem("revue-filter"); if(f && FILTERS.some(x=>x[0]===f)) filter = f; }catch(e){}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true,2200); }
+function dayLabel(d){ const x=new Date(d+"T12:00:00"); return isNaN(x)?d:x.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}); }
+function when(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)?"":d.toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }
+
+function renderHead(){
+  const latest = days[0];
+  if(latest){
+    $("#today-label").textContent = "Revue du " + dayLabel(latest.id);
+    $("#today-line").textContent = latest.headline || (latest.kept ? "" : "Journée calme, rien de notable pour vous.");
+  } else {
+    $("#today-label").textContent = "Dernière revue";
+    $("#today-line").textContent = db ? "Aucune revue pour l'instant. La première arrive demain à {{HEURE}}." : "Les sujets sont stockés dans la base de cette page. Ouvrez-la connecté à claude.ai pour les voir.";
+  }
+  const n = s => items.filter(i=>i.status===s).length;
+  const parts = [`<span>À lire <b>${n("nouveau")}</b></span>`, `<span>Utiles <b>${n("utile")}</b></span>`, `<span>Écartés <b>${n("ignore")}</b></span>`];
+  if(latest && latest.messages != null) parts.unshift(`<span>Messages lus <b>${latest.messages}</b></span>`);
+  if(meta && meta.lastRun) parts.push(`<span>Passage <b>${esc(when(meta.lastRun))}</b></span>`);
+  $("#stats").innerHTML = parts.join("");
+}
+
+function renderFilters(){
+  const count = k => k==="all" ? items.length : items.filter(i=>i.status===k).length;
+  $("#filters").innerHTML = FILTERS.map(([k,l]) => `<button class="filter" id="f-${k}" data-f="${k}" aria-pressed="${k===filter}">${l}<span class="n">${count(k)}</span></button>`).join("");
+}
+
+function card(i){
+  const decided = i.status !== "nouveau";
+  const title = i.link ? `<a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a>` : esc(i.title);
+  const projects = (i.projects||[]).length ? `<div class="projects">${i.projects.map(p=>`<span class="chip">${esc(p)}</span>`).join("")}</div>` : "";
+  const actions = readOnly ? "" : decided
+    ? `<div class="actions">${i.note?`<span class="note">Votre note : ${esc(i.note)}</span>`:""}<button class="btn no" data-act="nouveau" data-id="${esc(i.id)}">Remettre à lire</button></div>`
+    : `<div class="actions"><textarea id="note-${esc(i.id)}" rows="1" placeholder="Note pour Claude (facultatif) : ce qui vous intéresse ou non"></textarea><button class="btn ok" data-act="utile" data-id="${esc(i.id)}">Utile</button><button class="btn no" data-act="ignore" data-id="${esc(i.id)}">Pas pour moi</button></div>`;
+  return `<article class="card" data-kind="${esc(i.kind)}" data-status="${esc(i.status)}">
+    <div class="top"><span class="kind ${esc(i.kind)}">${esc(KIND[i.kind]||"Info")}</span><span>#${esc(i.channel)}</span><span>${esc(i.author)}</span><span>${esc(when(i.postedAt))}</span>${decided?`<span class="status ${esc(i.status)}">${i.status==="utile"?"Utile":"Écarté"}</span>`:""}</div>
+    <h3>${title}</h3>
+    <p>${esc(i.summary)}</p>
+    ${i.why?`<p class="why"><strong>Pour vous :</strong> ${esc(i.why)}</p>`:""}
+    ${i.action?`<p class="action"><strong>Action suggérée :</strong> ${esc(i.action)}</p>`:""}
+    ${projects}${actions}
+  </article>`;
+}
+
+function renderList(){
+  if(!db){ $("#list").innerHTML = ""; return; }
+  const shown = items.filter(i => filter==="all" || i.status===filter);
+  const byDay = {};
+  shown.forEach(i => (byDay[i.day||"?"] ||= []).push(i));
+  const dayIds = new Set([...Object.keys(byDay), ...(filter==="nouveau"||filter==="all" ? days.map(d=>d.id) : [])]);
+  if(!dayIds.size){
+    $("#list").innerHTML = `<div class="empty">${filter==="nouveau" ? "<b>Tout est lu.</b> La prochaine revue déposera ses sujets ici demain à {{HEURE}}." : "<b>Aucun sujet dans cette catégorie.</b>"}</div>`;
+    return;
+  }
+  const dmap = Object.fromEntries(days.map(d=>[d.id,d]));
+  $("#list").innerHTML = [...dayIds].sort().reverse().map(id => {
+    const list = (byDay[id]||[]).sort((a,b)=>(a.rank??99)-(b.rank??99));
+    const d = dmap[id];
+    const body = list.length ? list.map(card).join("") : `<div class="quiet">${d && d.kept ? "Tous les sujets de ce jour sont traités." : "Rien de notable pour vous ce jour-là."}</div>`;
+    return `<section class="day"><div class="day-head"><h2>${esc(dayLabel(id))}</h2>${d&&d.headline&&id!==days[0]?.id?`<p class="day-line">${esc(d.headline)}</p>`:""}</div>${body}</section>`;
+  }).join("");
+}
+function render(){ renderHead(); renderFilters(); renderList(); }
+
+document.addEventListener("click", async e => {
+  const f = e.target.closest(".filter");
+  if(f){ filter=f.dataset.f; try{localStorage.setItem("revue-filter",filter)}catch(_){}; render(); return; }
+  const b = e.target.closest("button[data-act]");
+  if(!b || !db) return;
+  const id=b.dataset.id, act=b.dataset.act;
+  const noteEl=document.getElementById("note-"+id);
+  const patch = act==="nouveau" ? {status:"nouveau",note:"",decidedAt:null} : {status:act,note:(noteEl?.value||"").trim(),decidedAt:new Date().toISOString()};
+  b.closest(".actions").querySelectorAll("button").forEach(x=>x.disabled=true);
+  try{
+    await db.doc("items/"+id).update(patch);
+    toast(act==="utile"?"Noté comme utile":act==="ignore"?"Écarté, la revue en tiendra compte":"Remis à lire");
+  }catch(err){
+    if(err?.code==="invalid_argument"||err?.code==="permission_denied"){ readOnly=true; render(); toast("Cette page est en lecture seule pour vous"); }
+    else { toast("Enregistrement impossible, réessayez dans un instant"); b.closest(".actions")?.querySelectorAll("button").forEach(x=>x.disabled=false); }
+  }
+});
+
+render();
+(async () => {
+  db = await window.claude?.use?.("db") ?? null;
+  if(!db){ render(); return; }
+  db.collection("items").onSnapshot(s => { items = s.docs.map(d => ({id:d.id, ...d.data()})); render(); }, () => render());
+  db.collection("days").onSnapshot(s => { days = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>b.id.localeCompare(a.id)); render(); }, () => render());
+  db.doc("meta/state").onSnapshot(s => { meta = s.exists ? s.data() : null; render(); });
+})();
+</script>
