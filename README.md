@@ -1,35 +1,37 @@
-# Revue Slack
+[Français](README.fr.md)
 
-Un plugin Claude Code qui suit un espace Slack (communauté, club, réseau) à votre place. Chaque matin, Claude lit les nouveaux messages et les fils réactivés, ne garde que ce qui croise vos projets, et le dépose dans une page privée sur claude.ai :
+# Slack review
 
-- on vous mentionne ou on vous répond ;
-- une question où vous êtes l'expert, une démo demandée, un appel à intervenants ;
-- un membre dont le besoin croise votre activité (contact à créer) ;
-- une visio, une rencontre dans votre ville ;
-- un outil ou une ressource utile.
+A Claude Code plugin that follows a Slack workspace (community, club, network) for you. Every morning, Claude reads new messages and revived threads, keeps only what matters to your projects, and puts it on a private page on claude.ai:
 
-Pour chaque sujet, vous cliquez « Utile » ou « Pas pour moi », avec une note si vous voulez. La revue lit vos choix au passage suivant et ajuste son tri.
+- you are mentioned or someone replies to you;
+- a question where you are the expert, a demo request, a call for speakers;
+- a member whose need matches your business;
+- a video call or a meetup in your city;
+- a useful tool or resource.
 
-Claude ne fait que **lire** Slack : il ne poste rien, ne réagit à rien. Quand une réponse serait utile, il la suggère, et c'est vous qui la faites.
+For each item you click "Useful" or "Not for me", with a note if you like. The next run reads your choices and adjusts.
 
-Une réalisation de [Crystal Trois](https://crystal-trois.com), société d'accompagnement à la transformation IA orientée fonds, dirigeants et comex.
+Claude only **reads** Slack: it posts and reacts to nothing. When a reply would help, it suggests one and you send it.
 
-Nos autres réalisations :
+**Language:** the plugin instructions, the setup questions template and the review page are written in French.
 
-- [Ideat-IA](https://ideat-ia.com) : aide à la décision par un collège d'experts tenus par plusieurs IA
-- [Partie Adverse](https://partie-adverse.com) : préparation d'une issue amiable à un litige par des IA qui confrontent les deux camps
-- [Accessibility Sentinel](https://accessibility-sentinel.com) : recherche et audit en accessibilité numérique (RGAA et WCAG)
-- [Tradeshow Video Player](https://video-player.crystal-trois.com) : lecteur vidéo autonome pour salons, musées et halls d'accueil
-- [Listen AI Pro](https://listen-ai-pro.com) : transcription de réunions avec l'IA de votre choix
+Built by [Crystal Trois](https://crystal-trois.com), an AI transformation advisory firm working with investment funds, business leaders and executive committees.
 
-## Ce qu'il faut
+Our other work:
 
-- L'app **Claude desktop** (onglet Code) ou Claude Code, avec un abonnement claude.ai.
-- Le **connecteur Slack** de claude.ai connecté à l'espace à suivre : sur claude.ai, Paramètres > Connecteurs > Slack.
+- [Ideat-IA](https://ideat-ia.com): decision support from a panel of experts played by several AI models
+- [Partie Adverse](https://partie-adverse.com): prepares an out-of-court settlement, with AI models confronting both sides of a dispute
+- [Accessibility Sentinel](https://accessibility-sentinel.com): digital accessibility research and audits (RGAA and WCAG)
+- [Tradeshow Video Player](https://video-player.crystal-trois.com): stand-alone video player for trade shows, museums and lobbies
+- [Listen AI Pro](https://listen-ai-pro.com): meeting transcription with the AI of your choice
 
-## Installation
+## Requirements
 
-Dans un terminal (ou depuis une session Claude Code) :
+- The **Claude desktop app** (Code tab) or Claude Code, with a claude.ai subscription.
+- The claude.ai **Slack connector** connected to the workspace: claude.ai, Settings > Connectors > Slack.
+
+## Install
 
 ```bash
 claude plugin marketplace add Crystal-Trois/revue-slack
@@ -39,26 +41,24 @@ claude plugin marketplace add Crystal-Trois/revue-slack
 claude plugin install revue-slack@revue-slack
 ```
 
-Ouvrez ensuite une nouvelle session dans l'onglet Code et écrivez :
+Then open a new session in the Code tab and write:
 
-> Installe la revue Slack
+> Set up the Slack review
 
-Claude vous pose quelques questions (vos projets, ce qui vous intéresse, l'heure de la revue), puis crée :
+Claude asks a few questions (your projects, your interests, the time of the run), then creates:
 
-- votre profil dans `~/.revue-slack/<espace>/` (`INTERETS.md` et `config.json`), sur votre machine uniquement ;
-- votre page de revue sur claude.ai, privée ;
-- la tâche planifiée qui fait la revue chaque matin.
+- your profile in `~/.revue-slack/<workspace>/` (`INTERETS.md` and `config.json`), on your machine only;
+- your private review page on claude.ai;
+- the scheduled task that runs the review every morning.
 
-Il propose ensuite un premier passage tout de suite.
+## Day to day
 
-## Au quotidien
+- Scheduled tasks run while the Claude app is open; a missed run starts at next launch.
+- To change your interests, edit `~/.revue-slack/<workspace>/INTERETS.md` or ask Claude.
+- A day with nothing for you gives an empty page: the filter favors quality.
+- On a free Slack plan, history is limited to 90 days.
 
-- Les tâches planifiées tournent quand l'app Claude est ouverte. Si elle est fermée à l'heure prévue, la revue part au prochain lancement.
-- Pour changer vos centres d'intérêt, modifiez `~/.revue-slack/<espace>/INTERETS.md` ou demandez-le à Claude (« ajoute tel projet à ma revue Slack »).
-- Un jour sans rien pour vous donne une page vide : c'est normal, le tri privilégie la qualité.
-- Sur un compte Slack gratuit, l'historique est limité à 90 jours.
-
-## Mises à jour
+## Update
 
 ```bash
 claude plugin marketplace update revue-slack
@@ -68,8 +68,12 @@ claude plugin marketplace update revue-slack
 claude plugin update revue-slack@revue-slack
 ```
 
-Vos données (`~/.revue-slack/`) et votre page ne sont pas touchées.
+Your data (`~/.revue-slack/`) and your page are not touched.
 
-## Vie privée
+## Privacy
 
-Le plugin ne contient aucune donnée personnelle. Votre profil reste sur votre ordinateur, les sujets retenus sont stockés dans la base de votre page claude.ai, visible de vous seul tant que vous ne la partagez pas. Les emails et téléphones des membres ne sont jamais recopiés.
+The plugin contains no personal data. Your profile stays on your computer; selected items are stored in the database of your claude.ai page, visible to you only unless you share it. Members' emails and phone numbers are never copied.
+
+## License
+
+[MIT](LICENSE)

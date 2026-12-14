@@ -4,5 +4,6 @@
   "description": "Revue quotidienne d'un espace Slack : chaque matin, Claude lit les nouveaux messages et ne garde que ce qui croise vos projets (opportunités, contacts, événements, outils), dans une page que vous triez et qui apprend de vos choix.",
   "author": { "name": "Jérôme Hérard" },
   "repository": "https://github.com/Crystal-Trois/revue-slack",
+  "license": "MIT",
   "keywords": ["slack", "veille", "communaute", "artifact", "tache-planifiee"]
 }
