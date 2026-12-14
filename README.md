@@ -12,6 +12,10 @@ Pour chaque sujet, vous cliquez « Utile » ou « Pas pour moi », avec une note
 
 Claude ne fait que **lire** Slack : il ne poste rien, ne réagit à rien. Quand une réponse serait utile, il la suggère, et c'est vous qui la faites.
 
+Une réalisation de [Crystal Trois](https://crystal-trois.com), société d'accompagnement à la transformation IA orientée fonds, dirigeants et comex.
+
+Nous l'utilisons pour repérer dans un Slack ce qui concerne notre activité et nos produits, dont [Ideat-IA](https://ideat-ia.com) (débat entre plusieurs modèles d'IA) et [Listen AI Pro](https://listen-ai-pro.com) (transcription de réunions).
+
 ## Ce qu'il faut
 
 - L'app **Claude desktop** (onglet Code) ou Claude Code, avec un abonnement claude.ai.
