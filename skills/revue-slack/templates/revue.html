@@ -1,4 +1,4 @@
-<title>Revue {{ESPACE}}</title>
+<title>{{TITRE}}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -81,16 +81,16 @@ textarea{flex:1 1 240px;min-width:0;font:400 14px/1.4 var(--body);color:var(--fg
 @media (prefers-reduced-motion:no-preference){.card{transition:opacity .2s,border-color .2s}}
 </style>
 
-<div class="wrap">
+<div class="wrap" data-lang="{{LANG}}" data-space="{{ESPACE}}" data-time="{{HEURE}}">
   <header>
-    <span class="eyebrow">Slack {{ESPACE}} - revue chaque matin à {{HEURE}}</span>
-    <h1>Revue {{ESPACE}}</h1>
-    <p class="lede">Chaque matin, Claude lit les nouveaux messages et fils des canaux du groupe et ne garde que ce qui croise vos projets : occasions de partager votre savoir-faire, contacts à créer, événements, outils. Dites pour chaque sujet s'il vous sert : la revue apprend de vos réponses.</p>
+    <span class="eyebrow" id="eyebrow"></span>
+    <h1 id="title"></h1>
+    <p class="lede" id="lede"></p>
   </header>
 
   <section class="today" id="today" aria-live="polite">
-    <span class="label" id="today-label">Dernière revue</span>
-    <p id="today-line">Chargement de la revue…</p>
+    <span class="label" id="today-label"></span>
+    <p id="today-line"></p>
     <div class="stats" id="stats"></div>
   </section>
 
@@ -100,30 +100,74 @@ textarea{flex:1 1 240px;min-width:0;font:400 14px/1.4 var(--body);color:var(--fg
 <div class="toast" id="toast" hidden></div>
 
 <script>
-const KIND = {opportunite:"Opportunité",contact:"Contact",outil:"Outil",evenement:"Événement",question:"Question",info:"Info"};
-const FILTERS = [["nouveau","À lire"],["utile","Utiles"],["ignore","Écartés"],["all","Tous"]];
-let filter = "nouveau", items = [], days = [], meta = null, db = null, readOnly = false;
+// Les codes stockés en base (kind, status) restent en français quelle que soit la langue : la page les traduit.
+const I18N = {
+  fr:{locale:"fr-FR",
+    eyebrow:(s,h)=>`Slack ${s} - revue chaque matin à ${h}`, h1:s=>`Revue ${s}`,
+    lede:"Chaque matin, Claude lit les nouveaux messages et fils des canaux du groupe et ne garde que ce qui croise vos projets : occasions de partager votre savoir-faire, contacts à créer, événements, outils. Dites pour chaque sujet s'il vous sert : la revue apprend de vos réponses.",
+    kind:{opportunite:"Opportunité",contact:"Contact",outil:"Outil",evenement:"Événement",question:"Question",info:"Info"},
+    filters:{nouveau:"À lire",utile:"Utiles",ignore:"Écartés",all:"Tous"},
+    lastReview:"Dernière revue", loading:"Chargement de la revue…", reviewOf:d=>`Revue du ${d}`,
+    quietToday:"Journée calme, rien de notable pour vous.",
+    noReview:h=>`Aucune revue pour l'instant. La première arrive demain à ${h}.`,
+    offline:"Les sujets sont stockés dans la base de cette page. Ouvrez-la connecté à claude.ai pour les voir.",
+    messagesRead:"Messages lus", lastRun:"Passage",
+    yourNote:"Votre note :", restore:"Remettre à lire",
+    notePlaceholder:"Note pour Claude (facultatif) : ce qui vous intéresse ou non",
+    useful:"Utile", notForMe:"Pas pour moi", dismissed:"Écarté",
+    why:"Pour vous :", action:"Action suggérée :",
+    allRead:h=>`<b>Tout est lu.</b> La prochaine revue déposera ses sujets ici demain à ${h}.`,
+    noItem:"<b>Aucun sujet dans cette catégorie.</b>",
+    dayDone:"Tous les sujets de ce jour sont traités.", dayQuiet:"Rien de notable pour vous ce jour-là.",
+    savedUseful:"Noté comme utile", savedIgnore:"Écarté, la revue en tiendra compte", savedRestore:"Remis à lire",
+    readOnly:"Cette page est en lecture seule pour vous", saveFailed:"Enregistrement impossible, réessayez dans un instant"},
+  en:{locale:"en-GB",
+    eyebrow:(s,h)=>`${s} Slack - reviewed every morning at ${h}`, h1:s=>`${s} review`,
+    lede:"Every morning, Claude reads the new messages and threads in your channels and keeps only what matters to your projects: chances to share what you know, people to meet, events, tools. Say whether each item helps: the review learns from your answers.",
+    kind:{opportunite:"Opportunity",contact:"Contact",outil:"Tool",evenement:"Event",question:"Question",info:"Info"},
+    filters:{nouveau:"To read",utile:"Useful",ignore:"Dismissed",all:"All"},
+    lastReview:"Latest review", loading:"Loading the review…", reviewOf:d=>`Review of ${d}`,
+    quietToday:"Quiet day, nothing notable for you.",
+    noReview:h=>`No review yet. The first one arrives tomorrow at ${h}.`,
+    offline:"Items are stored in this page's database. Open it signed in to claude.ai to see them.",
+    messagesRead:"Messages read", lastRun:"Last run",
+    yourNote:"Your note:", restore:"Move back to read",
+    notePlaceholder:"Note for Claude (optional): what interests you or not",
+    useful:"Useful", notForMe:"Not for me", dismissed:"Dismissed",
+    why:"For you:", action:"Suggested action:",
+    allRead:h=>`<b>All read.</b> The next review drops its items here tomorrow at ${h}.`,
+    noItem:"<b>Nothing in this category.</b>",
+    dayDone:"All items of this day are handled.", dayQuiet:"Nothing notable for you that day.",
+    savedUseful:"Marked as useful", savedIgnore:"Dismissed, the review will take it into account", savedRestore:"Back in the list",
+    readOnly:"This page is read-only for you", saveFailed:"Could not save, try again in a moment"}
+};
+const cfg = document.querySelector(".wrap").dataset;
+const LANG = I18N[cfg.lang] ? cfg.lang : "fr";
+const L = I18N[LANG];
+const TIME = cfg.time;
+const FILTERS = Object.entries(L.filters);
+let filter = "nouveau", items = [], days = [], meta = null, db, readOnly = false;
 try{ const f = localStorage.getItem("revue-filter"); if(f && FILTERS.some(x=>x[0]===f)) filter = f; }catch(e){}
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true,2200); }
-function dayLabel(d){ const x=new Date(d+"T12:00:00"); return isNaN(x)?d:x.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}); }
-function when(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)?"":d.toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }
+function dayLabel(d){ const x=new Date(d+"T12:00:00"); return isNaN(x)?d:x.toLocaleDateString(L.locale,{weekday:"long",day:"numeric",month:"long"}); }
+function when(iso){ if(!iso) return ""; const d=new Date(iso); return isNaN(d)?"":d.toLocaleString(L.locale,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }
 
 function renderHead(){
   const latest = days[0];
   if(latest){
-    $("#today-label").textContent = "Revue du " + dayLabel(latest.id);
-    $("#today-line").textContent = latest.headline || (latest.kept ? "" : "Journée calme, rien de notable pour vous.");
+    $("#today-label").textContent = L.reviewOf(dayLabel(latest.id));
+    $("#today-line").textContent = latest.headline || (latest.kept ? "" : L.quietToday);
   } else {
-    $("#today-label").textContent = "Dernière revue";
-    $("#today-line").textContent = db ? "Aucune revue pour l'instant. La première arrive demain à {{HEURE}}." : "Les sujets sont stockés dans la base de cette page. Ouvrez-la connecté à claude.ai pour les voir.";
+    $("#today-label").textContent = L.lastReview;
+    $("#today-line").textContent = db === undefined ? L.loading : db ? L.noReview(TIME) : L.offline;
   }
   const n = s => items.filter(i=>i.status===s).length;
-  const parts = [`<span>À lire <b>${n("nouveau")}</b></span>`, `<span>Utiles <b>${n("utile")}</b></span>`, `<span>Écartés <b>${n("ignore")}</b></span>`];
-  if(latest && latest.messages != null) parts.unshift(`<span>Messages lus <b>${latest.messages}</b></span>`);
-  if(meta && meta.lastRun) parts.push(`<span>Passage <b>${esc(when(meta.lastRun))}</b></span>`);
+  const parts = ["nouveau","utile","ignore"].map(s => `<span>${L.filters[s]} <b>${n(s)}</b></span>`);
+  if(latest && latest.messages != null) parts.unshift(`<span>${L.messagesRead} <b>${latest.messages}</b></span>`);
+  if(meta && meta.lastRun) parts.push(`<span>${L.lastRun} <b>${esc(when(meta.lastRun))}</b></span>`);
   $("#stats").innerHTML = parts.join("");
 }
 
@@ -137,14 +181,14 @@ function card(i){
   const title = i.link ? `<a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a>` : esc(i.title);
   const projects = (i.projects||[]).length ? `<div class="projects">${i.projects.map(p=>`<span class="chip">${esc(p)}</span>`).join("")}</div>` : "";
   const actions = readOnly ? "" : decided
-    ? `<div class="actions">${i.note?`<span class="note">Votre note : ${esc(i.note)}</span>`:""}<button class="btn no" data-act="nouveau" data-id="${esc(i.id)}">Remettre à lire</button></div>`
-    : `<div class="actions"><textarea id="note-${esc(i.id)}" rows="1" placeholder="Note pour Claude (facultatif) : ce qui vous intéresse ou non"></textarea><button class="btn ok" data-act="utile" data-id="${esc(i.id)}">Utile</button><button class="btn no" data-act="ignore" data-id="${esc(i.id)}">Pas pour moi</button></div>`;
+    ? `<div class="actions">${i.note?`<span class="note">${L.yourNote} ${esc(i.note)}</span>`:""}<button class="btn no" data-act="nouveau" data-id="${esc(i.id)}">${L.restore}</button></div>`
+    : `<div class="actions"><textarea id="note-${esc(i.id)}" rows="1" placeholder="${L.notePlaceholder}" aria-label="${L.notePlaceholder}"></textarea><button class="btn ok" data-act="utile" data-id="${esc(i.id)}">${L.useful}</button><button class="btn no" data-act="ignore" data-id="${esc(i.id)}">${L.notForMe}</button></div>`;
   return `<article class="card" data-kind="${esc(i.kind)}" data-status="${esc(i.status)}">
-    <div class="top"><span class="kind ${esc(i.kind)}">${esc(KIND[i.kind]||"Info")}</span><span>#${esc(i.channel)}</span><span>${esc(i.author)}</span><span>${esc(when(i.postedAt))}</span>${decided?`<span class="status ${esc(i.status)}">${i.status==="utile"?"Utile":"Écarté"}</span>`:""}</div>
+    <div class="top"><span class="kind ${esc(i.kind)}">${esc(L.kind[i.kind]||L.kind.info)}</span><span>#${esc(i.channel)}</span><span>${esc(i.author)}</span><span>${esc(when(i.postedAt))}</span>${decided?`<span class="status ${esc(i.status)}">${i.status==="utile"?L.useful:L.dismissed}</span>`:""}</div>
     <h3>${title}</h3>
     <p>${esc(i.summary)}</p>
-    ${i.why?`<p class="why"><strong>Pour vous :</strong> ${esc(i.why)}</p>`:""}
-    ${i.action?`<p class="action"><strong>Action suggérée :</strong> ${esc(i.action)}</p>`:""}
+    ${i.why?`<p class="why"><strong>${L.why}</strong> ${esc(i.why)}</p>`:""}
+    ${i.action?`<p class="action"><strong>${L.action}</strong> ${esc(i.action)}</p>`:""}
     ${projects}${actions}
   </article>`;
 }
@@ -156,14 +200,14 @@ function renderList(){
   shown.forEach(i => (byDay[i.day||"?"] ||= []).push(i));
   const dayIds = new Set([...Object.keys(byDay), ...(filter==="nouveau"||filter==="all" ? days.map(d=>d.id) : [])]);
   if(!dayIds.size){
-    $("#list").innerHTML = `<div class="empty">${filter==="nouveau" ? "<b>Tout est lu.</b> La prochaine revue déposera ses sujets ici demain à {{HEURE}}." : "<b>Aucun sujet dans cette catégorie.</b>"}</div>`;
+    $("#list").innerHTML = `<div class="empty">${filter==="nouveau" ? L.allRead(esc(TIME)) : L.noItem}</div>`;
     return;
   }
   const dmap = Object.fromEntries(days.map(d=>[d.id,d]));
   $("#list").innerHTML = [...dayIds].sort().reverse().map(id => {
     const list = (byDay[id]||[]).sort((a,b)=>(a.rank??99)-(b.rank??99));
     const d = dmap[id];
-    const body = list.length ? list.map(card).join("") : `<div class="quiet">${d && d.kept ? "Tous les sujets de ce jour sont traités." : "Rien de notable pour vous ce jour-là."}</div>`;
+    const body = list.length ? list.map(card).join("") : `<div class="quiet">${d && d.kept ? L.dayDone : L.dayQuiet}</div>`;
     return `<section class="day"><div class="day-head"><h2>${esc(dayLabel(id))}</h2>${d&&d.headline&&id!==days[0]?.id?`<p class="day-line">${esc(d.headline)}</p>`:""}</div>${body}</section>`;
   }).join("");
 }
@@ -180,13 +224,17 @@ document.addEventListener("click", async e => {
   b.closest(".actions").querySelectorAll("button").forEach(x=>x.disabled=true);
   try{
     await db.doc("items/"+id).update(patch);
-    toast(act==="utile"?"Noté comme utile":act==="ignore"?"Écarté, la revue en tiendra compte":"Remis à lire");
+    toast(act==="utile"?L.savedUseful:act==="ignore"?L.savedIgnore:L.savedRestore);
   }catch(err){
-    if(err?.code==="invalid_argument"||err?.code==="permission_denied"){ readOnly=true; render(); toast("Cette page est en lecture seule pour vous"); }
-    else { toast("Enregistrement impossible, réessayez dans un instant"); b.closest(".actions")?.querySelectorAll("button").forEach(x=>x.disabled=false); }
+    if(err?.code==="invalid_argument"||err?.code==="permission_denied"){ readOnly=true; render(); toast(L.readOnly); }
+    else { toast(L.saveFailed); b.closest(".actions")?.querySelectorAll("button").forEach(x=>x.disabled=false); }
   }
 });
 
+document.documentElement.lang = LANG;
+$("#eyebrow").textContent = L.eyebrow(cfg.space, TIME);
+$("#title").textContent = L.h1(cfg.space);
+$("#lede").textContent = L.lede;
 render();
 (async () => {
   db = await window.claude?.use?.("db") ?? null;

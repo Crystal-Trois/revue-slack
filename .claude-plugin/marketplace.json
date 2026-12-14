@@ -8,7 +8,7 @@
     {
       "name": "revue-slack",
       "source": "./",
-      "description": "Revue quotidienne d'un espace Slack filtrée selon vos projets, livrée dans une page Artifact."
+      "description": "Daily Slack review filtered by your projects, delivered on an Artifact page (EN/FR)."
     }
   ]
 }

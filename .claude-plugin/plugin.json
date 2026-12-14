@@ -1,7 +1,7 @@
 {
   "name": "revue-slack",
-  "version": "1.0.0",
-  "description": "Revue quotidienne d'un espace Slack : chaque matin, Claude lit les nouveaux messages et ne garde que ce qui croise vos projets (opportunités, contacts, événements, outils), dans une page que vous triez et qui apprend de vos choix.",
+  "version": "1.1.0",
+  "description": "Daily Slack review (EN/FR): every morning Claude reads new messages and keeps only what matters to your projects, on a page you sort and that learns from your choices.",
   "author": { "name": "Jérôme Hérard" },
   "repository": "https://github.com/Crystal-Trois/revue-slack",
   "license": "MIT",

@@ -45,7 +45,7 @@ Ouvrez ensuite une nouvelle session dans l'onglet Code et écrivez :
 
 > Installe la revue Slack
 
-Claude vous pose quelques questions (vos projets, ce qui vous intéresse, l'heure de la revue), puis crée :
+Claude vous pose quelques questions (la langue, français ou anglais, vos projets, ce qui vous intéresse, l'heure de la revue), puis crée :
 
 - votre profil dans `~/.revue-slack/<espace>/` (`INTERETS.md` et `config.json`), sur votre machine uniquement ;
 - votre page de revue sur claude.ai, privée ;

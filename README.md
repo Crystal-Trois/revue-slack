@@ -14,7 +14,7 @@ For each item you click "Useful" or "Not for me", with a note if you like. The n
 
 Claude only **reads** Slack: it posts and reacts to nothing. When a reply would help, it suggests one and you send it.
 
-**Language:** the plugin instructions, the setup questions template and the review page are written in French.
+**Language:** English or French, chosen at setup: questions, profile, review page and summaries. The skill's internal instructions are written in French.
 
 Built by [Crystal Trois](https://crystal-trois.com), an AI transformation advisory firm working with investment funds, business leaders and executive committees.
 
