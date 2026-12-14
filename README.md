@@ -32,7 +32,7 @@ Nos autres réalisations :
 Dans un terminal (ou depuis une session Claude Code) :
 
 ```bash
-claude plugin marketplace add jherard-fr/revue-slack
+claude plugin marketplace add Crystal-Trois/revue-slack
 ```
 
 ```bash
